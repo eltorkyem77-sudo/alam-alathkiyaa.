@@ -3,226 +3,281 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>عالم الأذكياء</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Tahoma,Arial,sans-serif;
- background:linear-gradient(135deg,#a8e6ff,#e8d5ff);
- text-align:center;
- color:#26345b;
+body{margin:0;background:#183c2b;font-family:Tahoma,Arial;overflow:hidden;color:white}
+#game{display:block;width:100vw;height:100dvh;touch-action:none}
+#top{
+position:absolute;top:10px;right:10px;left:10px;
+display:flex;justify-content:space-between;align-items:center;
+pointer-events:none;gap:8px
 }
-header{
- background:#ffffff;
- padding:20px 10px;
- border-radius:0 0 30px 30px;
- box-shadow:0 4px 15px #0002;
+.pill{background:#173b32eF;padding:10px 14px;border:2px solid #ffffff55;border-radius:18px;font-weight:bold}
+#hint{
+position:absolute;top:70px;left:50%;transform:translateX(-50%);
+background:#173b32eF;border-radius:20px;padding:10px 15px;
+font-size:14px;white-space:nowrap;pointer-events:none
 }
-header h1{color:#7555d9;font-size:30px}
-header p{font-size:17px}
-.score{
- background:#fff;
- display:inline-block;
- padding:12px 25px;
- border-radius:20px;
- margin:15px;
- font-weight:bold;
+#controls{position:absolute;bottom:20px;left:15px;width:145px;height:145px}
+#stick{
+width:145px;height:145px;border-radius:50%;
+background:#ffffff33;border:3px solid #ffffff88;position:relative;
+touch-action:none
 }
-.container{padding:15px;max-width:650px;margin:auto}
-h2{color:#5942ad}
-.games{
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:12px;
+#knob{
+position:absolute;width:55px;height:55px;left:42px;top:42px;
+border-radius:50%;background:#ffffffcc;border:3px solid #579b6b
 }
-.game{
- border:0;
- border-radius:22px;
- padding:20px 8px;
- font-size:19px;
- font-weight:bold;
- background:white;
- color:#51428b;
- box-shadow:0 5px 10px #0002;
- cursor:pointer;
+#interact{
+position:absolute;bottom:45px;right:20px;
+background:#ffca42;color:#49351a;border:0;border-radius:20px;
+padding:17px;font-size:17px;font-weight:bold;display:none
 }
-.game span{display:block;font-size:42px;margin-bottom:8px}
-.game:active,.answer:active{transform:scale(.96)}
-#play{
- background:white;
- margin-top:25px;
- padding:22px 12px;
- border-radius:25px;
- box-shadow:0 5px 15px #0002;
+#dialog{
+position:absolute;bottom:12px;left:10px;right:10px;
+background:#fff;color:#263b36;border-radius:24px;
+padding:18px;display:none;box-shadow:0 5px 25px #0006
 }
-#question{font-size:24px;font-weight:bold}
-.answers{
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:12px;
- margin-top:20px;
+#dialog h3{margin:0 0 10px;color:#43865a}
+#dialog p{line-height:1.8;margin:8px 0}
+#answers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.answer,.close{
+border:0;border-radius:14px;padding:13px;background:#e6f4e8;
+font-size:17px;font-weight:bold;color:#285b38
 }
-.answer{
- border:0;
- border-radius:18px;
- padding:20px 8px;
- font-size:23px;
- background:#eee7ff;
- cursor:pointer;
+.close{background:#43865a;color:white;margin-top:10px;width:100%}
+#message{font-weight:bold;color:#39844e;min-height:25px}
+@media(min-width:700px){
+#controls{width:160px;height:160px}
+#stick{width:160px;height:160px}
+#knob{left:49px;top:49px}
 }
-#message{font-size:21px;font-weight:bold;min-height:35px;margin-top:15px}
-#next{
- background:#7254d6;
- color:white;
- border:0;
- padding:14px 35px;
- border-radius:20px;
- font-size:19px;
- margin:12px;
- cursor:pointer;
-}
-footer{padding:25px;color:#55468c}
 </style>
 </head>
-
 <body>
+<canvas id="game"></canvas>
 
-<header>
-<h1>🌟 عالم الأذكياء 🌟</h1>
-<p>نتعلم ونلعب ونكتشف العالم معًا!</p>
-<div class="score">
-⭐ نقاطك: <span id="score">0</span>
+<div id="top">
+ <div class="pill">🌟 عالم الأذكياء</div>
+ <div class="pill">⭐ <span id="score">0</span></div>
 </div>
-<div>🏆 المستوى: <span id="level">1</span></div>
-</header>
+<div id="hint">تحرك واستكشف العالم وابحث عن الشخصيات!</div>
 
-<div class="container">
-
-<h2>🎮 اختار لعبتك</h2>
-
-<div class="games">
-<button class="game" onclick="start('animals')">
-<span>🦁</span>عالم الحيوانات
-</button>
-
-<button class="game" onclick="start('colors')">
-<span>🎨</span>عالم الألوان
-</button>
-
-<button class="game" onclick="start('numbers')">
-<span>🔢</span>عالم الأرقام
-</button>
-
-<button class="game" onclick="speak('أهلاً بك في عالم الأذكياء! هيا نتعلم معاً')">
-<span>🔊</span>اسمع وتعلم
-</button>
+<div id="controls">
+ <div id="stick"><div id="knob"></div></div>
 </div>
 
-<div id="play">
-<h2>🚀 هيا نبدأ المغامرة!</h2>
-<p id="question">اختار لعبة من الألعاب الموجودة فوق</p>
-<div class="answers" id="answers"></div>
-<div id="message"></div>
-<button id="next" onclick="newQuestion()" style="display:none">
-السؤال التالي ➡️
-</button>
-</div>
+<button id="interact">💬 تحدث</button>
 
+<div id="dialog">
+ <h3 id="speaker">مرحباً!</h3>
+ <p id="question"></p>
+ <div id="answers"></div>
+ <div id="message"></div>
+ <button class="close" onclick="closeDialog()">إغلاق</button>
 </div>
-
-<footer>
-💜 عالم الأذكياء - التعلم متعة ومغامرة
-</footer>
 
 <script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let W=0,H=0;
+function resize(){
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=innerHeight*devicePixelRatio;
+}
+addEventListener("resize",resize);
+resize();
+
+const world={w:1500,h:1100};
+const player={x:250,y:260,speed:3.2};
+let camera={x:0,y:0};
 let score=0;
-let current="";
-let correct="";
-let questions=[];
+let joy={x:0,y:0};
+let keys={};
+let activeNPC=null;
+let answered={};
 
-const games={
-animals:[
-{q:"أين الأسد؟ 🦁",a:["🐘","🦁","🐵","🐱"],c:"🦁"},
-{q:"أين الفيل؟ 🐘",a:["🐶","🐘","🐰","🦊"],c:"🐘"},
-{q:"أين القطة؟ 🐱",a:["🐱","🦁","🐮","🐸"],c:"🐱"},
-{q:"أين القرد؟ 🐵",a:["🐼","🐵","🐘","🐔"],c:"🐵"}
-],
-colors:[
-{q:"أين اللون الأحمر؟",a:["🔵","🔴","🟢","🟡"],c:"🔴"},
-{q:"أين اللون الأزرق؟",a:["🟡","🟣","🔵","🔴"],c:"🔵"},
-{q:"أين اللون الأخضر؟",a:["🟢","🔴","🟠","⚫"],c:"🟢"},
-{q:"أين اللون الأصفر؟",a:["🔵","🟡","🟣","🟤"],c:"🟡"}
-],
-numbers:[
-{q:"أين الرقم 1؟",a:["٣","٢","١","٤"],c:"١"},
-{q:"أين الرقم 2؟",a:["٢","٥","٤","١"],c:"٢"},
-{q:"أين الرقم 3؟",a:["١","٣","٥","٢"],c:"٣"},
-{q:"أين الرقم 4؟",a:["٥","٢","٤","٣"],c:"٤"}
-]
-};
+const npcs=[
+ {x:510,y:300,name:"عم حسن",emoji:"👨‍🌾",
+ question:"أهلاً يا بطل! أين اللون الأحمر؟",
+ answers:["🔴 أحمر","🔵 أزرق","🟢 أخضر","🟡 أصفر"],correct:0,
+ success:"أحسنت! أنت تعرف الألوان جيداً!"},
+ {x:1050,y:480,name:"سارة",emoji:"👧",
+ question:"كم عدد التفاحات؟ 🍎🍎🍎",
+ answers:["1","2","3","4"],correct:2,
+ success:"رائع! الإجابة ثلاثة!"},
+ {x:760,y:800,name:"علي",emoji:"👦",
+ question:"أي حيوان يقول مياو؟",
+ answers:["🐶 الكلب","🐱 القطة","🐮 البقرة","🦁 الأسد"],correct:1,
+ success:"ممتاز! القطة تقول مياو!"}
+];
 
-function speak(text){
- if("speechSynthesis" in window){
- speechSynthesis.cancel();
- let msg=new SpeechSynthesisUtterance(text);
- msg.lang="ar-SA";
- msg.rate=0.85;
- speechSynthesis.speak(msg);
+function rounded(x,y,w,h,r,color){
+ ctx.fillStyle=color;ctx.beginPath();
+ ctx.roundRect(x,y,w,h,r);ctx.fill();
+}
+function drawWorld(){
+ ctx.fillStyle="#77c96b";
+ ctx.fillRect(0,0,world.w,world.h);
+
+ // أرض ونجيل
+ for(let y=20;y<world.h;y+=90){
+ for(let x=20;x<world.w;x+=100){
+ ctx.fillStyle="#68b85f";
+ ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
+ }}
+ // الطرق
+ ctx.fillStyle="#e8d59a";
+ ctx.fillRect(0,420,world.w,100);
+ ctx.fillRect(650,0,100,world.h);
+ ctx.fillRect(0,850,world.w,80);
+
+ // البيوت
+ house(150,100,"🏡");
+ house(900,120,"🏠");
+ house(1170,650,"🏡");
+ house(200,680,"🏫");
+
+ // الأشجار
+ for(let i=0;i<35;i++){
+ let x=(i*173+80)%world.w;
+ let y=(i*239+50)%world.h;
+ tree(x,y);
  }
+ // بحيرة
+ ctx.fillStyle="#55c6e9";
+ ctx.beginPath();ctx.ellipse(1120,260,170,95,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#b6efff";
+ ctx.font="25px Arial";ctx.fillText("💧",1080,260);
+ ctx.fillText("💧",1170,290);
+
+ // لافتات
+ ctx.font="bold 30px Tahoma";
+ ctx.fillStyle="#ffffff";
+ ctx.fillText("🌈 حديقة الألوان",800,580);
+ ctx.fillText("🐄 مزرعة الحيوانات",280,600);
 }
-
-function start(type){
- current=type;
- newQuestion();
+function house(x,y,emoji){
+ rounded(x,y,130,105,12,"#d98e60");
+ ctx.fillStyle="#a84f42";
+ ctx.beginPath();ctx.moveTo(x-12,y+8);ctx.lineTo(x+65,y-52);ctx.lineTo(x+142,y+8);ctx.fill();
+ ctx.font="65px Arial";ctx.fillText(emoji,x+32,y+82);
 }
+function tree(x,y){
+ ctx.fillStyle="#80502e";ctx.fillRect(x-6,y,12,24);
+ ctx.fillStyle="#247d42";ctx.beginPath();ctx.arc(x,y-8,25,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#42a85b";ctx.beginPath();ctx.arc(x-12,y-17,13,0,Math.PI*2);ctx.fill();
+}
+function character(x,y,emoji){
+ ctx.font="39px Arial";ctx.textAlign="center";
+ ctx.fillText(emoji,x,y+8);
+ ctx.textAlign="start";
+}
+function draw(){
+ const scale=Math.min(W/innerWidth,H/innerHeight);
+ ctx.setTransform(scale,0,0,scale,0,0);
+ ctx.clearRect(0,0,innerWidth,innerHeight);
 
-function newQuestion(){
- questions=games[current];
- let q=questions[Math.floor(Math.random()*questions.length)];
- correct=q.c;
+ camera.x=Math.max(0,Math.min(world.w-innerWidth,player.x-innerWidth/2));
+ camera.y=Math.max(0,Math.min(world.h-innerHeight,player.y-innerHeight/2));
 
- document.getElementById("question").textContent=q.q;
- document.getElementById("message").textContent="";
- document.getElementById("next").style.display="none";
+ ctx.save();
+ ctx.translate(-camera.x,-camera.y);
+ drawWorld();
 
- let answers=q.a.sort(()=>Math.random()-.5);
+ npcs.forEach(n=>{
+ character(n.x,n.y,n.emoji);
+ rounded(n.x-48,n.y-52,96,25,10,"#fff");
+ ctx.fillStyle="#244b35";ctx.font="bold 13px Tahoma";
+ ctx.textAlign="center";ctx.fillText(n.name,n.x,n.y-35);
+ });
+ character(player.x,player.y,"🧒");
+ ctx.restore();
+}
+function update(){
+ if(!document.getElementById("dialog").style.display || document.getElementById("dialog").style.display==="none"){
+ let dx=joy.x+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
+ let dy=joy.y+(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+ let len=Math.hypot(dx,dy);
+ if(len>0){dx/=Math.max(1,len);dy/=Math.max(1,len);}
+ player.x=Math.max(25,Math.min(world.w-25,player.x+dx*player.speed));
+ player.y=Math.max(25,Math.min(world.h-25,player.y+dy*player.speed));
+ }
+ let near=null;
+ for(const n of npcs){
+ if(Math.hypot(player.x-n.x,player.y-n.y)<85){near=n;break;}
+ }
+ activeNPC=near;
+ document.getElementById("interact").style.display=near?"block":"none";
+ document.getElementById("hint").textContent=near?
+ "اقتربت من "+near.name+"! اضغط تحدث 💬":
+ "تحرك واستكشف العالم وابحث عن الشخصيات!";
+ draw();
+ requestAnimationFrame(update);
+}
+document.getElementById("interact").onclick=()=>{
+ if(!activeNPC)return;
+ let n=activeNPC;
+ document.getElementById("speaker").textContent=n.emoji+" "+n.name;
+ document.getElementById("question").textContent=answered[n.name]?
+ "لقد أكملت هذا التحدي! أحسنت يا بطل!":
+ n.question;
  let box=document.getElementById("answers");
  box.innerHTML="";
-
- answers.forEach(item=>{
- let btn=document.createElement("button");
- btn.className="answer";
- btn.textContent=item;
- btn.onclick=()=>check(item);
- box.appendChild(btn);
- });
-
- speak(q.q);
-}
-
-function check(answer){
- let msg=document.getElementById("message");
- if(answer===correct){
+ document.getElementById("message").textContent="";
+ if(!answered[n.name]){
+ n.answers.forEach((a,i)=>{
+ let b=document.createElement("button");
+ b.className="answer";b.textContent=a;
+ b.onclick=()=>{
+ if(i===n.correct){
  score+=10;
  document.getElementById("score").textContent=score;
- document.getElementById("level").textContent=Math.floor(score/50)+1;
- msg.textContent="🎉 أحسنت! إجابة رائعة!";
- msg.style.color="green";
- speak("أحسنت! إجابة صحيحة!");
+ document.getElementById("message").textContent="🎉 "+n.success+" +10 نقاط";
+ answered[n.name]=true;
+ box.innerHTML="";
  }else{
- msg.textContent="💜 حاول مرة أخرى!";
- msg.style.color="#e07842";
- speak("حاول مرة أخرى، أنت تستطيع!");
- return;
+ document.getElementById("message").textContent="💜 حاول مرة أخرى!";
  }
-
- document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
- document.getElementById("next").style.display="inline-block";
+ };
+ box.appendChild(b);
+ });
+ }
+ document.getElementById("dialog").style.display="block";
+};
+function closeDialog(){
+ document.getElementById("dialog").style.display="none";
 }
+const stick=document.getElementById("stick");
+const knob=document.getElementById("knob");
+let dragging=false;
+function moveStick(e){
+ let r=stick.getBoundingClientRect();
+ let x=e.clientX-(r.left+r.width/2);
+ let y=e.clientY-(r.top+r.height/2);
+ let d=Math.hypot(x,y),max=43;
+ if(d>max){x=x/d*max;y=y/d*max;}
+ joy.x=x/max;joy.y=y/max;
+ knob.style.left=(42+x)+"px";
+ knob.style.top=(42+y)+"px";
+}
+stick.addEventListener("pointerdown",e=>{
+ dragging=true;stick.setPointerCapture(e.pointerId);moveStick(e);
+});
+stick.addEventListener("pointermove",e=>{if(dragging)moveStick(e);});
+function release(){
+ dragging=false;joy.x=0;joy.y=0;
+ knob.style.left="42px";knob.style.top="42px";
+}
+stick.addEventListener("pointerup",release);
+stick.addEventListener("pointercancel",release);
 
+addEventListener("keydown",e=>{keys[e.key]=true;});
+addEventListener("keyup",e=>{keys[e.key]=false;});
+update();
 </script>
-</body></html>
+</body>
 </html>
