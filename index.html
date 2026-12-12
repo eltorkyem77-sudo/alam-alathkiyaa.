@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عالم الأذكياء</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Tahoma,Arial,sans-serif;
+ background:linear-gradient(135deg,#a8e6ff,#e8d5ff);
+ text-align:center;
+ color:#26345b;
+}
+header{
+ background:#ffffff;
+ padding:20px 10px;
+ border-radius:0 0 30px 30px;
+ box-shadow:0 4px 15px #0002;
+}
+header h1{color:#7555d9;font-size:30px}
+header p{font-size:17px}
+.score{
+ background:#fff;
+ display:inline-block;
+ padding:12px 25px;
+ border-radius:20px;
+ margin:15px;
+ font-weight:bold;
+}
+.container{padding:15px;max-width:650px;margin:auto}
+h2{color:#5942ad}
+.games{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+.game{
+ border:0;
+ border-radius:22px;
+ padding:20px 8px;
+ font-size:19px;
+ font-weight:bold;
+ background:white;
+ color:#51428b;
+ box-shadow:0 5px 10px #0002;
+ cursor:pointer;
+}
+.game span{display:block;font-size:42px;margin-bottom:8px}
+.game:active,.answer:active{transform:scale(.96)}
+#play{
+ background:white;
+ margin-top:25px;
+ padding:22px 12px;
+ border-radius:25px;
+ box-shadow:0 5px 15px #0002;
+}
+#question{font-size:24px;font-weight:bold}
+.answers{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+ margin-top:20px;
+}
+.answer{
+ border:0;
+ border-radius:18px;
+ padding:20px 8px;
+ font-size:23px;
+ background:#eee7ff;
+ cursor:pointer;
+}
+#message{font-size:21px;font-weight:bold;min-height:35px;margin-top:15px}
+#next{
+ background:#7254d6;
+ color:white;
+ border:0;
+ padding:14px 35px;
+ border-radius:20px;
+ font-size:19px;
+ margin:12px;
+ cursor:pointer;
+}
+footer{padding:25px;color:#55468c}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🌟 عالم الأذكياء 🌟</h1>
+<p>نتعلم ونلعب ونكتشف العالم معًا!</p>
+<div class="score">
+⭐ نقاطك: <span id="score">0</span>
+</div>
+<div>🏆 المستوى: <span id="level">1</span></div>
+</header>
+
+<div class="container">
+
+<h2>🎮 اختار لعبتك</h2>
+
+<div class="games">
+<button class="game" onclick="start('animals')">
+<span>🦁</span>عالم الحيوانات
+</button>
+
+<button class="game" onclick="start('colors')">
+<span>🎨</span>عالم الألوان
+</button>
+
+<button class="game" onclick="start('numbers')">
+<span>🔢</span>عالم الأرقام
+</button>
+
+<button class="game" onclick="speak('أهلاً بك في عالم الأذكياء! هيا نتعلم معاً')">
+<span>🔊</span>اسمع وتعلم
+</button>
+</div>
+
+<div id="play">
+<h2>🚀 هيا نبدأ المغامرة!</h2>
+<p id="question">اختار لعبة من الألعاب الموجودة فوق</p>
+<div class="answers" id="answers"></div>
+<div id="message"></div>
+<button id="next" onclick="newQuestion()" style="display:none">
+السؤال التالي ➡️
+</button>
+</div>
+
+</div>
+
+<footer>
+💜 عالم الأذكياء - التعلم متعة ومغامرة
+</footer>
+
+<script>
+let score=0;
+let current="";
+let correct="";
+let questions=[];
+
+const games={
+animals:[
+{q:"أين الأسد؟ 🦁",a:["🐘","🦁","🐵","🐱"],c:"🦁"},
+{q:"أين الفيل؟ 🐘",a:["🐶","🐘","🐰","🦊"],c:"🐘"},
+{q:"أين القطة؟ 🐱",a:["🐱","🦁","🐮","🐸"],c:"🐱"},
+{q:"أين القرد؟ 🐵",a:["🐼","🐵","🐘","🐔"],c:"🐵"}
+],
+colors:[
+{q:"أين اللون الأحمر؟",a:["🔵","🔴","🟢","🟡"],c:"🔴"},
+{q:"أين اللون الأزرق؟",a:["🟡","🟣","🔵","🔴"],c:"🔵"},
+{q:"أين اللون الأخضر؟",a:["🟢","🔴","🟠","⚫"],c:"🟢"},
+{q:"أين اللون الأصفر؟",a:["🔵","🟡","🟣","🟤"],c:"🟡"}
+],
+numbers:[
+{q:"أين الرقم 1؟",a:["٣","٢","١","٤"],c:"١"},
+{q:"أين الرقم 2؟",a:["٢","٥","٤","١"],c:"٢"},
+{q:"أين الرقم 3؟",a:["١","٣","٥","٢"],c:"٣"},
+{q:"أين الرقم 4؟",a:["٥","٢","٤","٣"],c:"٤"}
+]
+};
+
+function speak(text){
+ if("speechSynthesis" in window){
+ speechSynthesis.cancel();
+ let msg=new SpeechSynthesisUtterance(text);
+ msg.lang="ar-SA";
+ msg.rate=0.85;
+ speechSynthesis.speak(msg);
+ }
+}
+
+function start(type){
+ current=type;
+ newQuestion();
+}
+
+function newQuestion(){
+ questions=games[current];
+ let q=questions[Math.floor(Math.random()*questions.length)];
+ correct=q.c;
+
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("message").textContent="";
+ document.getElementById("next").style.display="none";
+
+ let answers=q.a.sort(()=>Math.random()-.5);
+ let box=document.getElementById("answers");
+ box.innerHTML="";
+
+ answers.forEach(item=>{
+ let btn=document.createElement("button");
+ btn.className="answer";
+ btn.textContent=item;
+ btn.onclick=()=>check(item);
+ box.appendChild(btn);
+ });
+
+ speak(q.q);
+}
+
+function check(answer){
+ let msg=document.getElementById("message");
+ if(answer===correct){
+ score+=10;
+ document.getElementById("score").textContent=score;
+ document.getElementById("level").textContent=Math.floor(score/50)+1;
+ msg.textContent="🎉 أحسنت! إجابة رائعة!";
+ msg.style.color="green";
+ speak("أحسنت! إجابة صحيحة!");
+ }else{
+ msg.textContent="💜 حاول مرة أخرى!";
+ msg.style.color="#e07842";
+ speak("حاول مرة أخرى، أنت تستطيع!");
+ return;
+ }
+
+ document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+ document.getElementById("next").style.display="inline-block";
+}
+
+</script>
+</body>
+</html>
