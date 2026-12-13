@@ -1,257 +1,255 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>عالم الأذكياء 2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#287a45">
+<title>عالم الأذكياء</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#397b43;font-family:Tahoma,Arial}
-canvas{width:100vw;height:100dvh;display:block;touch-action:none}
-#top{position:absolute;top:8px;right:8px;left:8px;display:flex;justify-content:space-between;gap:5px;pointer-events:none}
-.pill{background:#183c32ed;color:white;padding:10px;border-radius:16px;font-weight:bold;font-size:13px}
-#hint{position:absolute;top:58px;left:50%;transform:translateX(-50%);background:#173d31eF;color:white;padding:9px 14px;border-radius:20px;white-space:nowrap;font-size:12px}
-#stick{position:absolute;bottom:18px;left:18px;width:135px;height:135px;border:3px solid #ffffff99;border-radius:50%;background:#ffffff33;touch-action:none}
-#knob{position:absolute;width:52px;height:52px;left:39px;top:39px;background:#fff;border-radius:50%;border:3px solid #47965b}
-#talk{position:absolute;bottom:40px;right:20px;border:0;background:#ffcf47;padding:16px 23px;border-radius:20px;font-weight:bold;font-size:17px;display:none}
-#panel{position:absolute;bottom:12px;left:10px;right:10px;background:white;border-radius:23px;padding:17px;color:#254a36;display:none;max-height:65vh;overflow:auto}
-#panel h3{margin:0 0 8px;color:#398653}
-#panel p{line-height:1.8}
-.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.answers button,.close{border:0;background:#e7f4e8;border-radius:14px;padding:13px;font-size:16px;font-weight:bold;color:#285d39}
-.close{background:#438c58;color:white;width:100%;margin-top:10px}
-#result{min-height:28px;font-weight:bold;color:#288349}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Tahoma,Arial,sans-serif;background:#83c96d}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;top:9px;right:9px;left:9px;display:flex;justify-content:space-between;gap:8px;z-index:2;pointer-events:none}
+.pill{background:#174b35ed;color:#fff;padding:10px 13px;border-radius:15px;font-size:13px;font-weight:bold;box-shadow:0 2px 7px #0003}
+#hint{position:fixed;top:59px;left:50%;transform:translateX(-50%);z-index:2;background:#174b35ed;color:white;padding:9px 13px;border-radius:18px;font-size:12px;white-space:nowrap;pointer-events:none}
+#joy{position:fixed;bottom:18px;left:18px;width:132px;height:132px;border:3px solid #ffffffaa;border-radius:50%;background:#ffffff35;z-index:3;touch-action:none}
+#knob{position:absolute;width:50px;height:50px;left:38px;top:38px;border-radius:50%;background:#fff;border:3px solid #388a50;box-shadow:0 2px 8px #0004}
+#talk{position:fixed;bottom:42px;right:18px;z-index:3;border:0;border-radius:18px;background:#ffd34f;color:#493800;padding:15px 20px;font-size:16px;font-weight:bold;display:none}
+#panel{position:fixed;z-index:5;left:10px;right:10px;bottom:10px;background:#fff;color:#234b34;border-radius:22px;padding:17px;box-shadow:0 5px 25px #0006;display:none;max-height:65vh;overflow:auto}
+#panel h2{font-size:19px;margin:0 0 8px;color:#287a45}
+#question{line-height:1.7;margin:5px 0 12px}
+.answer{display:block;width:100%;padding:13px;margin:8px 0;border:0;border-radius:13px;background:#e8f5e9;color:#174b35;font-size:16px;font-weight:bold}
+#close{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:#174b35;color:white;font-size:15px;margin-top:9px}
+#toast{position:fixed;z-index:4;top:110px;left:50%;transform:translateX(-50%);background:#fff4c5;color:#584400;padding:10px 15px;border-radius:14px;font-weight:bold;display:none;max-width:90%;text-align:center}
+@media(min-width:800px){#joy{width:145px;height:145px}#knob{left:44px;top:44px}}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-
-<div id="top">
- <div class="pill">🌍 عالم الأذكياء</div>
- <div class="pill">⭐ <span id="score">0</span></div>
- <div class="pill">🏆 <span id="done">0</span>/12</div>
+<canvas id="game" aria-label="لعبة عالم الأذكياء"></canvas>
+<div id="hud">
+  <div class="pill">⭐ النقاط: <span id="score">0</span></div>
+  <div class="pill">🎯 المهام: <span id="done">0</span>/12</div>
 </div>
-<div id="hint">استكشف العالم وابحث عن أصدقائك!</div>
-<div id="stick"><div id="knob"></div></div>
+<div id="hint">حرّك الشخصية واستكشف العالم، واقترب من الناس للتحدث</div>
+<div id="toast"></div>
+<div id="joy"><div id="knob"></div></div>
 <button id="talk">💬 تحدث</button>
-
-<div id="panel">
- <h3 id="person"></h3>
- <p id="question"></p>
- <div class="answers" id="answers"></div>
- <div id="result"></div>
- <button class="close" onclick="closePanel()">إغلاق</button>
-</div>
+<section id="panel">
+  <h2 id="person">أهلاً بك!</h2>
+  <p id="question"></p>
+  <div id="answers"></div>
+  <button id="close">إغلاق</button>
+</section>
 
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-let W,H,DPR;
+(() => {
+"use strict";
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const $ = id => document.getElementById(id);
+let vw=innerWidth, vh=innerHeight, dpr=1;
 function resize(){
- DPR=Math.min(devicePixelRatio||1,2);
- W=innerWidth;H=innerHeight;
- canvas.width=W*DPR;canvas.height=H*DPR;
+  vw=innerWidth; vh=innerHeight; dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(vw*dpr); canvas.height=Math.round(vh*dpr);
+  canvas.style.width=vw+"px"; canvas.style.height=vh+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
 }
-resize();addEventListener("resize",resize);
+addEventListener("resize",resize); resize();
 
-const world={w:2100,h:1600};
-const p={x:260,y:260,speed:3.4};
+const world={w:2300,h:1750};
+const player={x:1120,y:880,r:17,speed:3.15};
 const camera={x:0,y:0};
-let joy={x:0,y:0},keys={};
-let active=null,score=Number(localStorage.getItem("smartScore")||0);
-let completed=JSON.parse(localStorage.getItem("smartDone")||"[]");
-
-const npcs=[
- {x:480,y:300,name:"عم حسن",emoji:"👨‍🌾",q:"أين اللون الأحمر؟",a:["🔴 الأحمر","🔵 الأزرق","🟢 الأخضر","🟡 الأصفر"],c:0,win:"أحسنت! أنت بطل الألوان!"},
- {x:1050,y:300,name:"سارة",emoji:"👧",q:"كم عدد التفاحات؟ 🍎🍎🍎",a:["1","2","3","4"],c:2,win:"رائع! ثلاثة تفاحات!"},
- {x:1650,y:330,name:"علي",emoji:"👦",q:"أي حيوان يقول مياو؟",a:["🐶 الكلب","🐱 القطة","🐮 البقرة","🦁 الأسد"],c:1,win:"ممتاز!"},
- {x:350,y:750,name:"المعلمة مريم",emoji:"👩‍🏫",q:"أي حرف تبدأ به كلمة أسد؟",a:["أ","ب","ت","ج"],c:0,win:"إجابة صحيحة!"},
- {x:1050,y:750,name:"الطبيب",emoji:"👨‍⚕️",q:"أي عضو نستخدمه للرؤية؟",a:["الأذن","العين","اليد","القدم"],c:1,win:"أحسنت!"},
- {x:1680,y:750,name:"الكابتن",emoji:"🧑‍🚀",q:"كم يساوي 2 + 2؟",a:["3","4","5","6"],c:1,win:"أنت عبقري!"},
- {x:450,y:1150,name:"الفنان",emoji:"👨‍🎨",q:"ما اللون الناتج من الأحمر والأصفر؟",a:["أخضر","بنفسجي","برتقالي","أزرق"],c:2,win:"رائع يا فنان!"},
- {x:950,y:1150,name:"الجدة",emoji:"👵",q:"ما عكس كلمة كبير؟",a:["طويل","صغير","سريع","جميل"],c:1,win:"ممتاز!"},
- {x:1550,y:1150,name:"الصديق",emoji:"👦",q:"أي هذه الفواكه موز؟",a:["🍎","🍌","🍇","🍉"],c:1,win:"صحيح!"},
- {x:1900,y:550,name:"الشرطي",emoji:"👮",q:"كم عدد أيام الأسبوع؟",a:["5","6","7","8"],c:2,win:"إجابة ممتازة!"},
- {x:1900,y:1300,name:"المهندسة",emoji:"👩‍🔧",q:"أي شكل له ثلاثة أضلاع؟",a:["مربع","دائرة","مثلث","مستطيل"],c:2,win:"أحسنت!"},
- {x:200,y:1400,name:"حارس المزرعة",emoji:"🧑‍🌾",q:"أين يعيش السمك؟",a:["الماء","الشجرة","الصحراء","البيت"],c:0,win:"ممتاز! انتهت المهمة!"}
+const joy={x:0,y:0};
+const keys=Object.create(null);
+let score=0, completed=[];
+try{
+  score=Number(localStorage.getItem("alam_score"))||0;
+  const saved=JSON.parse(localStorage.getItem("alam_done")||"[]");
+  if(Array.isArray(saved)) completed=saved;
+}catch(e){}
+const people=[
+ {name:"المعلمة سارة",x:360,y:310,emoji:"👩‍🏫",q:"كم عدد أيام الأسبوع؟",a:["5 أيام","7 أيام","10 أيام"],c:1},
+ {name:"أحمد",x:850,y:260,emoji:"👦",q:"ما عاصمة مصر؟",a:["القاهرة","الإسكندرية","أسوان"],c:0},
+ {name:"الطبيب",x:1510,y:330,emoji:"👨‍⚕️",q:"بأي عضو نرى الأشياء؟",a:["الأذن","العين","اليد"],c:1},
+ {name:"مريم",x:1940,y:600,emoji:"👧",q:"ما لون أوراق الأشجار غالباً؟",a:["أخضر","بنفسجي","أزرق"],c:0},
+ {name:"الفلاح",x:440,y:930,emoji:"👨‍🌾",q:"أي حيوان يعطينا الحليب؟",a:["البقرة","الأسد","النسر"],c:0},
+ {name:"نور",x:990,y:1110,emoji:"👧",q:"كم ضلعاً للمثلث؟",a:["4","5","3"],c:2},
+ {name:"الرسام",x:1580,y:1000,emoji:"👨‍🎨",q:"ما اللون الناتج من الأحمر والأصفر؟",a:["أخضر","برتقالي","أزرق"],c:1},
+ {name:"يوسف",x:2020,y:1120,emoji:"👦",q:"ما الكوكب الذي نعيش عليه؟",a:["المريخ","الأرض","زحل"],c:1},
+ {name:"ليلى",x:300,y:1450,emoji:"👧",q:"كم يساوي 5 + 3؟",a:["7","8","9"],c:1},
+ {name:"الشرطي",x:890,y:1510,emoji:"👮",q:"ماذا نفعل عند إشارة المرور الحمراء؟",a:["نتوقف","نجري","نلعب"],c:0},
+ {name:"آدم",x:1500,y:1460,emoji:"🧒",q:"أي هذه الحيوانات يستطيع الطيران؟",a:["السمكة","العصفور","القطة"],c:1},
+ {name:"الجدة",x:2040,y:1550,emoji:"👵",q:"في أي فصل تتفتح أزهار كثيرة؟",a:["الشتاء","الصيف","الربيع"],c:2}
 ];
-
-const animals=[
- {x:700,y:600,e:"🐄"},{x:800,y:650,e:"🐑"},
- {x:620,y:690,e:"🐔"},{x:750,y:760,e:"🐇"},
- {x:1250,y:950,e:"🐈"},{x:1350,y:980,e:"🐕"},
- {x:600,y:1250,e:"🐎"},{x:720,y:1300,e:"🐐"}
+const buildings=[
+ {x:170,y:120,w:300,h:170,label:"🏫 المدرسة",color:"#e9c16c"},
+ {x:700,y:100,w:290,h:170,label:"🏥 المستشفى",color:"#f1eeee"},
+ {x:1370,y:130,w:300,h:170,label:"🏪 السوق",color:"#e6aa68"},
+ {x:1810,y:400,w:300,h:170,label:"📚 المكتبة",color:"#d9c18a"},
+ {x:170,y:690,w:320,h:180,label:"🎨 مركز الفنون",color:"#d8a7df"},
+ {x:980,y:650,w:340,h:190,label:"🌾 المزرعة",color:"#e5c16d"},
+ {x:1690,y:1120,w:330,h:180,label:"🚓 مركز الشرطة",color:"#a9c8e8"}
 ];
-animals.forEach(a=>{a.dx=Math.random()*2-1;a.dy=Math.random()*2-1});
-
-function text(t,x,y,size=30,color="#fff"){
- ctx.font=size+"px Arial";ctx.textAlign="center";ctx.fillStyle=color;ctx.fillText(t,x,y);
+const trees=[];
+for(let i=0;i<105;i++) trees.push({x:40+Math.random()*(world.w-80),y:40+Math.random()*(world.h-80),r:13+Math.random()*9});
+const animals=[];
+const animalTypes=["🐄","🐑","🐔","🐇","🐈","🐕","🐎"];
+for(let i=0;i<20;i++) animals.push({
+ x:120+Math.random()*(world.w-240),y:350+Math.random()*(world.h-450),
+ dx:(Math.random()-.5)*1.1,dy:(Math.random()-.5)*1.1,type:animalTypes[i%animalTypes.length]
+});
+let active=null, panelOpen=false, toastTimer=null;
+function say(s){
+  if(!("speechSynthesis" in window)) return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang="ar";u.rate=.9;speechSynthesis.speak(u);}catch(e){}
 }
-function box(x,y,w,h,color){
- ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
+function showToast(s){
+  $("toast").textContent=s;$("toast").style.display="block";
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",1800);
 }
-function tree(x,y){
- ctx.fillStyle="#80512e";ctx.fillRect(x-7,y,14,28);
- ctx.fillStyle="#287b3c";ctx.beginPath();ctx.arc(x,y-10,28,0,7);ctx.fill();
- ctx.fillStyle="#4ba958";ctx.beginPath();ctx.arc(x-13,y-19,15,0,7);ctx.fill();
-}
-function building(x,y,emoji,name){
- box(x-60,y-45,120,90,"#d88b5a");
- ctx.fillStyle="#a64c42";ctx.beginPath();
- ctx.moveTo(x-70,y-40);ctx.lineTo(x,y-100);ctx.lineTo(x+70,y-40);ctx.fill();
- text(emoji,x,y+15,55);
- text(name,x,y+70,17);
-}
-function drawWorld(){
- box(0,0,world.w,world.h,"#76c967");
- // الطرق
- box(0,440,world.w,90,"#e7d39c");
- box(800,0,100,world.h,"#e7d39c");
- box(0,920,world.w,85,"#e7d39c");
- box(1450,0,90,world.h,"#e7d39c");
-
- // البحيرة
- ctx.fillStyle="#50c3e9";
- ctx.beginPath();ctx.ellipse(1200,470,170,90,0,0,7);ctx.fill();
- text("💧",1200,480,35);
-
- // المباني
- building(230,200,"🏡","بيتي");
- building(1000,150,"🏫","المدرسة");
- building(1700,200,"🏪","السوق");
- building(260,1000,"🏥","المستشفى");
- building(1100,1050,"🎨","مركز الفنون");
- building(1800,1050,"🏠","بيت الأصدقاء");
- building(500,1370,"🐄","المزرعة");
-
- // الأشجار
- for(let i=0;i<55;i++){
- let x=(i*193+90)%world.w;
- let y=(i*277+70)%world.h;
- if((x<300&&y<300)||(x>800&&x<900))continue;
- tree(x,y);
- }
- // زهور
- for(let i=0;i<30;i++){
- text("🌼",(i*151+50)%world.w,(i*107+80)%world.h,18);
- }
-}
-function character(x,y,e,name){
- text(e,x,y+12,42);
- text(name,x,y-34,15,"#fff");
-}
-function draw(){
- ctx.setTransform(DPR,0,0,DPR,0,0);
- ctx.clearRect(0,0,W,H);
- camera.x=Math.max(0,Math.min(world.w-W,p.x-W/2));
- camera.y=Math.max(0,Math.min(world.h-H,p.y-H/2));
- ctx.save();
- ctx.translate(-camera.x,-camera.y);
- drawWorld();
-
- animals.forEach(a=>text(a.e,a.x,a.y,32));
- npcs.forEach(n=>{
- character(n.x,n.y,n.emoji,n.name);
- if(completed.includes(n.name))text("⭐",n.x,n.y-65,20);
- });
- character(p.x,p.y,"🧒","أنا");
- ctx.restore();
-}
-function update(){
- let dx=joy.x+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
- let dy=joy.y+(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
- let len=Math.hypot(dx,dy);
- if(len>1){dx/=len;dy/=len;}
- if(document.getElementById("panel").style.display!=="block"){
- p.x=Math.max(20,Math.min(world.w-20,p.x+dx*p.speed));
- p.y=Math.max(20,Math.min(world.h-20,p.y+dy*p.speed));
- }
- // الحيوانات تتحرك
- animals.forEach(a=>{
- a.x+=a.dx*.5;a.y+=a.dy*.5;
- if(Math.random()<.015){a.dx=Math.random()*2-1;a.dy=Math.random()*2-1;}
- a.x=Math.max(40,Math.min(world.w-40,a.x));
- a.y=Math.max(40,Math.min(world.h-40,a.y));
- });
- active=npcs.find(n=>Math.hypot(p.x-n.x,p.y-n.y)<95)||null;
- document.getElementById("talk").style.display=active?"block":"none";
- document.getElementById("hint").textContent=active?
- "اقتربت من "+active.name+"! تحدث معه 💬":
- "استكشف العالم وابحث عن أصدقائك!";
- draw();
- requestAnimationFrame(update);
+function updateHud(){
+  $("score").textContent=score;$("done").textContent=completed.length;
+  try{localStorage.setItem("alam_score",String(score));localStorage.setItem("alam_done",JSON.stringify(completed));}catch(e){}
 }
 function openPanel(){
- if(!active)return;
- document.getElementById("person").textContent=active.emoji+" "+active.name;
- document.getElementById("question").textContent=completed.includes(active.name)?
- "لقد أكملت مهمتك هنا! شكراً لك يا بطل!":active.q;
- document.getElementById("result").textContent="";
- const list=document.getElementById("answers");
- list.innerHTML="";
- if(!completed.includes(active.name)){
- active.a.forEach((a,i)=>{
- let b=document.createElement("button");
- b.textContent=a;
- b.onclick=()=>{
- if(i===active.c){
- if(!completed.includes(active.name)){
- completed.push(active.name);score+=10;
- localStorage.setItem("smartDone",JSON.stringify(completed));
- localStorage.setItem("smartScore",score);
- }
- document.getElementById("score").textContent=score;
- document.getElementById("done").textContent=completed.length;
- document.getElementById("result").textContent="🎉 "+active.win+" +10 نقاط";
- list.innerHTML="";
- speak(active.win);
- }else{
- document.getElementById("result").textContent="💜 حاول مرة أخرى!";
- speak("حاول مرة أخرى");
- }
- };
- list.appendChild(b);
- });
- }
- document.getElementById("panel").style.display="block";
- speak("أهلاً بك! "+active.name+" يقول لك: "+active.q);
+  if(!active||panelOpen)return;
+  panelOpen=true;
+  $("person").textContent=active.emoji+" "+active.name;
+  $("question").textContent=completed.includes(active.name)?"أحسنت! أنهيت مهمتي من قبل. يمكنك استكشاف شخصية أخرى.":active.q;
+  const wrap=$("answers");wrap.innerHTML="";
+  if(!completed.includes(active.name)){
+    active.a.forEach((answer,i)=>{
+      const b=document.createElement("button");b.className="answer";b.textContent=answer;
+      b.addEventListener("click",()=>answerQuestion(i));wrap.appendChild(b);
+    });
+  }else{
+    const b=document.createElement("button");b.className="answer";b.textContent="رائع! ⭐";b.disabled=true;wrap.appendChild(b);
+  }
+  $("panel").style.display="block";$("talk").style.display="none";
+  say(active.name+" يسألك: "+active.q);
 }
-function closePanel(){document.getElementById("panel").style.display="none";}
-function speak(s){
- if(!window.speechSynthesis)return;
- speechSynthesis.cancel();
- let u=new SpeechSynthesisUtterance(s);
- u.lang="ar-SA";u.rate=.9;speechSynthesis.speak(u);
+function closePanel(){
+  panelOpen=false;$("panel").style.display="none";
 }
-document.getElementById("talk").onclick=openPanel;
+function answerQuestion(i){
+  if(!active)return;
+  if(i===active.c){
+    if(!completed.includes(active.name)){completed.push(active.name);score+=10;}
+    $("question").textContent="إجابة صحيحة! أحسنت يا بطل! ⭐";
+    $("answers").innerHTML='<div style="padding:12px;color:#21834b;font-weight:bold">كسبت 10 نقاط! استمر في الاستكشاف.</div>';
+    say("إجابة صحيحة! أحسنت");
+    updateHud();
+  }else{
+    $("question").textContent="حاول مرة أخرى. فكر بهدوء واختر الإجابة الصحيحة.";
+    say("حاول مرة أخرى");
+  }
+}
+$("close").addEventListener("click",closePanel);
+$("talk").addEventListener("click",openPanel);
 
-const stick=document.getElementById("stick");
-const knob=document.getElementById("knob");
+function rounded(x,y,w,h,r,color){
+  ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+}
+function drawWorld(){
+  ctx.fillStyle="#82c96e";ctx.fillRect(0,0,world.w,world.h);
+  // طرق متقاطعة
+  ctx.fillStyle="#dfca94";ctx.fillRect(0,820,world.w,100);ctx.fillRect(1080,0,105,world.h);
+  ctx.strokeStyle="#c4ad78";ctx.lineWidth=3;ctx.setLineDash([18,17]);
+  ctx.beginPath();ctx.moveTo(0,870);ctx.lineTo(world.w,870);ctx.moveTo(1132,0);ctx.lineTo(1132,world.h);ctx.stroke();ctx.setLineDash([]);
+  // بحيرة
+  ctx.fillStyle="#55bce0";ctx.beginPath();ctx.ellipse(1950,260,190,105,-.2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#a4e4f0";ctx.beginPath();ctx.ellipse(1950,260,145,70,-.2,0,Math.PI*2);ctx.fill();
+  // أشجار
+  for(const t of trees){
+    ctx.fillStyle="#80522f";ctx.fillRect(t.x-4,t.y,8,18);
+    ctx.fillStyle="#287c3e";ctx.beginPath();ctx.arc(t.x,t.y-5,t.r,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#45a653";ctx.beginPath();ctx.arc(t.x-6,t.y-11,t.r*.55,0,Math.PI*2);ctx.fill();
+  }
+  // مبانٍ
+  for(const b of buildings){
+    rounded(b.x+7,b.y+9,b.w,b.h,12,"#0002");rounded(b.x,b.y,b.w,b.h,12,b.color);
+    ctx.fillStyle="#a95842";ctx.beginPath();ctx.moveTo(b.x-12,b.y+12);ctx.lineTo(b.x+b.w/2,b.y-45);ctx.lineTo(b.x+b.w+12,b.y+12);ctx.closePath();ctx.fill();
+    rounded(b.x+b.w/2-23,b.y+b.h-58,46,58,7,"#875532");
+    rounded(b.x+28,b.y+45,48,38,5,"#9be0ed");rounded(b.x+b.w-76,b.y+45,48,38,5,"#9be0ed");
+    ctx.textAlign="center";ctx.font="bold 18px Tahoma";ctx.fillStyle="#244631";ctx.fillText(b.label,b.x+b.w/2,b.y+b.h+25);
+  }
+  // زهور
+  for(let i=0;i<80;i++){
+    const x=(i*173+50)%world.w,y=(i*251+40)%world.h;
+    ctx.fillStyle=i%2?"#fff0a0":"#f3a7c5";ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
+  }
+  // حيوانات متحركة
+  for(const a of animals){
+    a.x+=a.dx;a.y+=a.dy;
+    if(a.x<30||a.x>world.w-30)a.dx*=-1;
+    if(a.y<30||a.y>world.h-30)a.dy*=-1;
+    if(Math.random()<.008){a.dx=(Math.random()-.5)*1.1;a.dy=(Math.random()-.5)*1.1;}
+    ctx.font="27px Arial";ctx.textAlign="center";ctx.fillText(a.type,a.x,a.y);
+  }
+  // أشخاص
+  for(const p of people){
+    ctx.textAlign="center";ctx.font="31px Arial";ctx.fillText(p.emoji,p.x,p.y);
+    ctx.font="bold 12px Tahoma";ctx.fillStyle="#174b35";
+    ctx.fillText(completed.includes(p.name)?"⭐ "+p.name:p.name,p.x,p.y+17);
+  }
+}
+function drawPlayer(){
+  ctx.textAlign="center";ctx.font="35px Arial";ctx.fillText("🧒",player.x,player.y);
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(player.x,player.y-31,4,0,Math.PI*2);ctx.fill();
+}
+function update(){
+  if(!panelOpen){
+    let dx=joy.x,dy=joy.y;
+    if(keys.ArrowLeft||keys.a)dx-=1;
+    if(keys.ArrowRight||keys.d)dx+=1;
+    if(keys.ArrowUp||keys.w)dy-=1;
+    if(keys.ArrowDown||keys.s)dy+=1;
+    const len=Math.hypot(dx,dy);
+    if(len>1){dx/=len;dy/=len;}
+    player.x=Math.max(20,Math.min(world.w-20,player.x+dx*player.speed));
+    player.y=Math.max(20,Math.min(world.h-20,player.y+dy*player.speed));
+  }
+  camera.x=Math.max(0,Math.min(world.w-vw,player.x-vw/2));
+  camera.y=Math.max(0,Math.min(world.h-vh,player.y-vh/2));
+  active=null;let nearest=75;
+  for(const p of people){
+    const d=Math.hypot(player.x-p.x,player.y-p.y);
+    if(d<nearest){nearest=d;active=p;}
+  }
+  $("talk").style.display=active&&!panelOpen?"block":"none";
+}
+function frame(){
+  update();
+  ctx.clearRect(0,0,vw,vh);
+  ctx.save();ctx.translate(-camera.x,-camera.y);
+  drawWorld();drawPlayer();
+  ctx.restore();
+  requestAnimationFrame(frame);
+}
+frame();
+
+// عصا التحكم باللمس
+const stick=$("joy"),knob=$("knob");
 let dragging=false;
-function move(e){
- let r=stick.getBoundingClientRect();
- let x=e.clientX-r.left-r.width/2;
- let y=e.clientY-r.top-r.height/2;
- let d=Math.hypot(x,y),m=40;
- if(d>m){x=x/d*m;y=y/d*m;}
- joy.x=x/m;joy.y=y/m;
- knob.style.left=(39+x)+"px";knob.style.top=(39+y)+"px";
+function moveJoy(e){
+  const r=stick.getBoundingClientRect();
+  let x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);
+  const max=42,d=Math.hypot(x,y);
+  if(d>max){x=x/d*max;y=y/d*max;}
+  joy.x=x/max;joy.y=y/max;
+  knob.style.left=(41+x)+"px";knob.style.top=(41+y)+"px";
 }
-function release(){
- dragging=false;joy.x=0;joy.y=0;
- knob.style.left="39px";knob.style.top="39px";
+function releaseJoy(){
+  dragging=false;joy.x=0;joy.y=0;knob.style.left="38px";knob.style.top="38px";
 }
-stick.onpointerdown=e=>{dragging=true;stick.setPointerCapture(e.pointerId);move(e);};
-stick.onpointermove=e=>{if(dragging)move(e);};
-stick.onpointerup=release;
-stick.onpointercancel=release;
-addEventListener("keydown",e=>keys[e.key]=true);
-addEventListener("keyup",e=>keys[e.key]=false);
-
-document.getElementById("score").textContent=score;
-document.getElementById("done").textContent=completed.length;
-update();
+stick.addEventListener("pointerdown",e=>{dragging=true;stick.setPointerCapture(e.pointerId);moveJoy(e);});
+stick.addEventListener("pointermove",e=>{if(dragging)moveJoy(e);});
+stick.addEventListener("pointerup",releaseJoy);
+stick.addEventListener("pointercancel",releaseJoy);
+addEventListener("keydown",e=>{keys[e.key]=true;});
+addEventListener("keyup",e=>{keys[e.key]=false;});
+updateHud();
+})();
 </script>
 </body>
 </html>
