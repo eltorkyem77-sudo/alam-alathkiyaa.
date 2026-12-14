@@ -1,255 +1,144 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#287a45">
-<title>عالم الأذكياء</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#83c96f">
+<title>عالم الأذكياء 3D</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Tahoma,Arial,sans-serif;background:#83c96d}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;top:9px;right:9px;left:9px;display:flex;justify-content:space-between;gap:8px;z-index:2;pointer-events:none}
-.pill{background:#174b35ed;color:#fff;padding:10px 13px;border-radius:15px;font-size:13px;font-weight:bold;box-shadow:0 2px 7px #0003}
-#hint{position:fixed;top:59px;left:50%;transform:translateX(-50%);z-index:2;background:#174b35ed;color:white;padding:9px 13px;border-radius:18px;font-size:12px;white-space:nowrap;pointer-events:none}
-#joy{position:fixed;bottom:18px;left:18px;width:132px;height:132px;border:3px solid #ffffffaa;border-radius:50%;background:#ffffff35;z-index:3;touch-action:none}
-#knob{position:absolute;width:50px;height:50px;left:38px;top:38px;border-radius:50%;background:#fff;border:3px solid #388a50;box-shadow:0 2px 8px #0004}
-#talk{position:fixed;bottom:42px;right:18px;z-index:3;border:0;border-radius:18px;background:#ffd34f;color:#493800;padding:15px 20px;font-size:16px;font-weight:bold;display:none}
-#panel{position:fixed;z-index:5;left:10px;right:10px;bottom:10px;background:#fff;color:#234b34;border-radius:22px;padding:17px;box-shadow:0 5px 25px #0006;display:none;max-height:65vh;overflow:auto}
-#panel h2{font-size:19px;margin:0 0 8px;color:#287a45}
-#question{line-height:1.7;margin:5px 0 12px}
-.answer{display:block;width:100%;padding:13px;margin:8px 0;border:0;border-radius:13px;background:#e8f5e9;color:#174b35;font-size:16px;font-weight:bold}
-#close{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:#174b35;color:white;font-size:15px;margin-top:9px}
-#toast{position:fixed;z-index:4;top:110px;left:50%;transform:translateX(-50%);background:#fff4c5;color:#584400;padding:10px 15px;border-radius:14px;font-weight:bold;display:none;max-width:90%;text-align:center}
-@media(min-width:800px){#joy{width:145px;height:145px}#knob{left:44px;top:44px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bd77e;font-family:Tahoma,Arial,sans-serif}
+#game{position:fixed;inset:0;display:block}
+#hud{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:5}
+.pill{background:#075b43eF;color:#fff;border-radius:18px;padding:11px 15px;font-weight:bold;font-size:14px;box-shadow:0 4px 12px #174a3344}
+#hint{position:fixed;top:76px;left:50%;transform:translateX(-50%);max-width:90%;text-align:center;background:#075b43eF;color:white;padding:11px 18px;border-radius:22px;font-size:14px;z-index:5;pointer-events:none}
+#joystick{position:fixed;left:25px;bottom:28px;width:142px;height:142px;border:4px solid #ffffffaa;border-radius:50%;background:#ffffff22;z-index:6;touch-action:none}
+#knob{position:absolute;width:68px;height:68px;left:33px;top:33px;border-radius:50%;background:#fff;border:5px solid #27865d;box-shadow:0 3px 12px #174a3355}
+#look{position:fixed;right:0;bottom:0;width:58%;height:55%;z-index:4;touch-action:none}
+#interact{position:fixed;right:22px;bottom:30px;border:0;border-radius:50%;width:76px;height:76px;background:#ffcf4b;color:#4a3511;font-weight:bold;font-size:16px;box-shadow:0 5px 0 #d99e28;z-index:7;display:none}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90%,390px);background:#fffdf3;border:4px solid #e9b84e;border-radius:22px;padding:20px;text-align:center;z-index:10;box-shadow:0 12px 40px #0005;display:none}
+#panel h2{margin:0 0 10px;color:#176044}#panel p{line-height:1.7;margin:8px 0 15px}
+.answers{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.answers button,.close{border:0;border-radius:13px;padding:11px 16px;font-size:16px;font-weight:bold;background:#23865c;color:white}
+.close{background:#777;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:185px;transform:translateX(-50%);background:#173e30;color:white;padding:10px 16px;border-radius:18px;z-index:8;display:none;text-align:center;max-width:85%}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#9bd77e;color:#164b35;font-size:20px;font-weight:bold;z-index:20}
+@media(min-width:800px){#joystick{display:none}#look{display:none}#interact{right:30px;bottom:30px}#hint{font-size:16px}}
 </style>
 </head>
 <body>
-<canvas id="game" aria-label="لعبة عالم الأذكياء"></canvas>
-<div id="hud">
-  <div class="pill">⭐ النقاط: <span id="score">0</span></div>
-  <div class="pill">🎯 المهام: <span id="done">0</span>/12</div>
-</div>
-<div id="hint">حرّك الشخصية واستكشف العالم، واقترب من الناس للتحدث</div>
+<canvas id="game"></canvas>
+<div id="loading">جاري تجهيز عالم الأذكياء ثلاثي الأبعاد…</div>
+<div id="hud"><div class="pill">🎯 المهام: <span id="tasks">0</span>/12</div><div class="pill">⭐ النقاط: <span id="score">0</span></div></div>
+<div id="hint">استكشف العالم واقترب من الشخصيات للتحدث معها</div>
+<div id="joystick"><div id="knob"></div></div>
+<div id="look" aria-label="تحريك اتجاه النظر"></div>
+<button id="interact">تحدّث</button>
 <div id="toast"></div>
-<div id="joy"><div id="knob"></div></div>
-<button id="talk">💬 تحدث</button>
-<section id="panel">
-  <h2 id="person">أهلاً بك!</h2>
-  <p id="question"></p>
-  <div id="answers"></div>
-  <button id="close">إغلاق</button>
-</section>
+<div id="panel">
+  <h2 id="npcTitle">أهلاً بك!</h2>
+  <p id="npcText"></p>
+  <div class="answers" id="answers"></div>
+  <button class="close" id="close">إغلاق</button>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-<script>
-(() => {
-"use strict";
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
-const $ = id => document.getElementById(id);
-let vw=innerWidth, vh=innerHeight, dpr=1;
-function resize(){
-  vw=innerWidth; vh=innerHeight; dpr=Math.min(devicePixelRatio||1,2);
-  canvas.width=Math.round(vw*dpr); canvas.height=Math.round(vh*dpr);
-  canvas.style.width=vw+"px"; canvas.style.height=vh+"px";
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-}
-addEventListener("resize",resize); resize();
+const canvas=document.querySelector('#game');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bd9f2);
+scene.fog=new THREE.Fog(0x9bd9f2,28,95);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,150);
+camera.position.set(0,1.65,7);
+const hemi=new THREE.HemisphereLight(0xffffff,0x70945a,2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 
-const world={w:2300,h:1750};
-const player={x:1120,y:880,r:17,speed:3.15};
-const camera={x:0,y:0};
-const joy={x:0,y:0};
-const keys=Object.create(null);
-let score=0, completed=[];
-try{
-  score=Number(localStorage.getItem("alam_score"))||0;
-  const saved=JSON.parse(localStorage.getItem("alam_done")||"[]");
-  if(Array.isArray(saved)) completed=saved;
-}catch(e){}
-const people=[
- {name:"المعلمة سارة",x:360,y:310,emoji:"👩‍🏫",q:"كم عدد أيام الأسبوع؟",a:["5 أيام","7 أيام","10 أيام"],c:1},
- {name:"أحمد",x:850,y:260,emoji:"👦",q:"ما عاصمة مصر؟",a:["القاهرة","الإسكندرية","أسوان"],c:0},
- {name:"الطبيب",x:1510,y:330,emoji:"👨‍⚕️",q:"بأي عضو نرى الأشياء؟",a:["الأذن","العين","اليد"],c:1},
- {name:"مريم",x:1940,y:600,emoji:"👧",q:"ما لون أوراق الأشجار غالباً؟",a:["أخضر","بنفسجي","أزرق"],c:0},
- {name:"الفلاح",x:440,y:930,emoji:"👨‍🌾",q:"أي حيوان يعطينا الحليب؟",a:["البقرة","الأسد","النسر"],c:0},
- {name:"نور",x:990,y:1110,emoji:"👧",q:"كم ضلعاً للمثلث؟",a:["4","5","3"],c:2},
- {name:"الرسام",x:1580,y:1000,emoji:"👨‍🎨",q:"ما اللون الناتج من الأحمر والأصفر؟",a:["أخضر","برتقالي","أزرق"],c:1},
- {name:"يوسف",x:2020,y:1120,emoji:"👦",q:"ما الكوكب الذي نعيش عليه؟",a:["المريخ","الأرض","زحل"],c:1},
- {name:"ليلى",x:300,y:1450,emoji:"👧",q:"كم يساوي 5 + 3؟",a:["7","8","9"],c:1},
- {name:"الشرطي",x:890,y:1510,emoji:"👮",q:"ماذا نفعل عند إشارة المرور الحمراء؟",a:["نتوقف","نجري","نلعب"],c:0},
- {name:"آدم",x:1500,y:1460,emoji:"🧒",q:"أي هذه الحيوانات يستطيع الطيران؟",a:["السمكة","العصفور","القطة"],c:1},
- {name:"الجدة",x:2040,y:1550,emoji:"👵",q:"في أي فصل تتفتح أزهار كثيرة؟",a:["الشتاء","الصيف","الربيع"],c:2}
-];
-const buildings=[
- {x:170,y:120,w:300,h:170,label:"🏫 المدرسة",color:"#e9c16c"},
- {x:700,y:100,w:290,h:170,label:"🏥 المستشفى",color:"#f1eeee"},
- {x:1370,y:130,w:300,h:170,label:"🏪 السوق",color:"#e6aa68"},
- {x:1810,y:400,w:300,h:170,label:"📚 المكتبة",color:"#d9c18a"},
- {x:170,y:690,w:320,h:180,label:"🎨 مركز الفنون",color:"#d8a7df"},
- {x:980,y:650,w:340,h:190,label:"🌾 المزرعة",color:"#e5c16d"},
- {x:1690,y:1120,w:330,h:180,label:"🚓 مركز الشرطة",color:"#a9c8e8"}
-];
-const trees=[];
-for(let i=0;i<105;i++) trees.push({x:40+Math.random()*(world.w-80),y:40+Math.random()*(world.h-80),r:13+Math.random()*9});
-const animals=[];
-const animalTypes=["🐄","🐑","🐔","🐇","🐈","🐕","🐎"];
-for(let i=0;i<20;i++) animals.push({
- x:120+Math.random()*(world.w-240),y:350+Math.random()*(world.h-450),
- dx:(Math.random()-.5)*1.1,dy:(Math.random()-.5)*1.1,type:animalTypes[i%animalTypes.length]
-});
-let active=null, panelOpen=false, toastTimer=null;
-function say(s){
-  if(!("speechSynthesis" in window)) return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang="ar";u.rate=.9;speechSynthesis.speak(u);}catch(e){}
+const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
+const green=mat(0x75c968), pathMat=mat(0xe8d39a), wood=mat(0x87502d), roofMat=mat(0xb85d43), wall=mat(0xf0c96f), glass=mat(0x80d9ec), leaf=mat(0x248b50), leaf2=mat(0x36a95b), skin=mat(0xffc58e), shirt=mat(0x318bd0), pants=mat(0x344b79), white=mat(0xffffff), black=mat(0x202020);
+function box(w,h,d,material,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function sphere(r,material,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function ground(w,d,x,z,material){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material);m.rotation.x=-Math.PI/2;m.position.set(x,-.04,z);m.receiveShadow=true;scene.add(m);return m}
+ground(120,120,0,0,green);
+// winding paths
+ground(7,100,0,0,pathMat);ground(100,6,0,-2,pathMat);
+for(let z=-42;z<45;z+=5)box(.13,.025,.9,mat(0xc7b27d),0,.005,z);
+for(let x=-45;x<48;x+=5)box(.9,.025,.13,mat(0xc7b27d),x,.006,-2);
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.24*s,1.5*s,8),wood);trunk.position.y=.75*s;trunk.castShadow=true;g.add(trunk);const a=new THREE.Mesh(new THREE.SphereGeometry(.85*s,14,12),leaf);a.position.y=1.9*s;a.castShadow=true;g.add(a);const b=new THREE.Mesh(new THREE.SphereGeometry(.55*s,12,10),leaf2);b.position.set(.35*s,2.25*s,.15*s);g.add(b)}
+for(let i=0;i<24;i++){let x=(i%2?1:-1)*(6+Math.random()*20),z=-40+i*3.4;tree(x,z,.7+Math.random()*.5)}
+// house and playground landmarks
+function house(x,z,color=0xf0c96f){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(8,4.4,6,mat(color),0,2.2,0,g);const roof=new THREE.Mesh(new THREE.ConeGeometry(5.8,2.6,4),roofMat);roof.rotation.y=Math.PI/4;roof.position.set(0,5.5,0);roof.scale.set(1,1,.85);roof.castShadow=true;g.add(roof);box(1.3,2.3,.18,wood,0,1.15,3.08,g);for(const wx of [-2.5,2.5]){box(1.25,1.2,.16,glass,wx,2.8,3.08,g);box(1.4,.12,.2,white,wx,2.8,3.18,g);box(.12,1.3,.2,white,wx,2.8,3.18,g)}}
+house(-11,-13);house(12,-23,0xf3a96f);house(-15,15,0xe7b8dc);
+function bench(x,z){box(2,.18,.55,wood,x,.65,z);for(const dx of [-.7,.7])box(.15,.65,.15,wood,x+dx,.3,z)}
+bench(8,5);bench(-8,9);
+// simple flower dots
+for(let i=0;i<55;i++){const x=(Math.random()-.5)*45,z=(Math.random()-.5)*55;if(Math.abs(x)>4) sphere(.07,mat([0xff85c8,0xffdf64,0xffffff][i%3]),x,.08,z)}
+// First-person avatar arms visible at bottom of view
+const arms=new THREE.Group();camera.add(arms);scene.add(camera);
+for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.55,4,8),shirt);arm.position.set(side*.42,-.48,-.72);arm.rotation.z=side*.38;arm.castShadow=true;arms.add(arm);const hand=sphere(.13,skin,side*.47,-.83,-.72,arms)}
+// Full-body cartoon NPCs with animated arms and legs
+const npcs=[];
+function makeNPC(name,x,z,shirtColor,dialogue,choices){
+ const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);
+ const bodyMat=mat(shirtColor), legMat=mat(0x344b79), head=sphere(.34,skin,0,1.48,0,root);
+ sphere(.045,white,-.12,1.53,.29,root);sphere(.045,white,.12,1.53,.29,root);
+ sphere(.02,black,-.12,1.53,.33,root);sphere(.02,black,.12,1.53,.33,root);
+ const hair=sphere(.35,mat(0x49301f),0,1.72,-.03,root);hair.scale.set(1,.48,1);
+ const body=box(.62,.72,.32,bodyMat,0,.88,0,root);
+ const limbs=[];
+ for(const s of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(s*.39,1.12,0);root.add(arm);
+  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.43,4,8),bodyMat);upper.position.y=-.24;arm.add(upper);
+  const hand=sphere(.105,skin,0,-.51,.02,arm);limbs.push({mesh:arm,phase:s});
+  const leg=new THREE.Group();leg.position.set(s*.18,.52,0);root.add(leg);
+  const lower=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,4,8),legMat);lower.position.y=-.25;leg.add(lower);limbs.push({mesh:leg,phase:s+2});
+ }
+ // small name marker
+ const marker=sphere(.10,mat(0xffd34d),0,2.18,0,root);marker.scale.set(1,.35,1);
+ npcs.push({name,root,dialogue,choices,limbs,phase:Math.random()*6});
 }
-function showToast(s){
-  $("toast").textContent=s;$("toast").style.display="block";
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",1800);
-}
-function updateHud(){
-  $("score").textContent=score;$("done").textContent=completed.length;
-  try{localStorage.setItem("alam_score",String(score));localStorage.setItem("alam_done",JSON.stringify(completed));}catch(e){}
-}
-function openPanel(){
-  if(!active||panelOpen)return;
-  panelOpen=true;
-  $("person").textContent=active.emoji+" "+active.name;
-  $("question").textContent=completed.includes(active.name)?"أحسنت! أنهيت مهمتي من قبل. يمكنك استكشاف شخصية أخرى.":active.q;
-  const wrap=$("answers");wrap.innerHTML="";
-  if(!completed.includes(active.name)){
-    active.a.forEach((answer,i)=>{
-      const b=document.createElement("button");b.className="answer";b.textContent=answer;
-      b.addEventListener("click",()=>answerQuestion(i));wrap.appendChild(b);
-    });
-  }else{
-    const b=document.createElement("button");b.className="answer";b.textContent="رائع! ⭐";b.disabled=true;wrap.appendChild(b);
-  }
-  $("panel").style.display="block";$("talk").style.display="none";
-  say(active.name+" يسألك: "+active.q);
-}
-function closePanel(){
-  panelOpen=false;$("panel").style.display="none";
-}
-function answerQuestion(i){
-  if(!active)return;
-  if(i===active.c){
-    if(!completed.includes(active.name)){completed.push(active.name);score+=10;}
-    $("question").textContent="إجابة صحيحة! أحسنت يا بطل! ⭐";
-    $("answers").innerHTML='<div style="padding:12px;color:#21834b;font-weight:bold">كسبت 10 نقاط! استمر في الاستكشاف.</div>';
-    say("إجابة صحيحة! أحسنت");
-    updateHud();
-  }else{
-    $("question").textContent="حاول مرة أخرى. فكر بهدوء واختر الإجابة الصحيحة.";
-    say("حاول مرة أخرى");
-  }
-}
-$("close").addEventListener("click",closePanel);
-$("talk").addEventListener("click",openPanel);
+makeNPC('نور',-3,-5,0xe85c91,'مرحباً! أنا نور. ما لون العشب؟',['أخضر','أزرق','أحمر'],0);
+makeNPC('آدم',5,-12,0x318bd0,'أهلاً! أي حيوان يقول مواء؟',['قطة','أسد','بطة'],0);
+makeNPC('ليلى',-8,6,0x9b68ce,'كم عدد العجلات في الدراجة؟',['اثنتان','ثلاث','أربع'],0);
+makeNPC('عمر',10,9,0x39a878,'أي هذه فاكهة؟',['تفاحة','كرسي','كتاب'],0);
+makeNPC('سلمى',-18,-2,0xe99c38,'ماذا نقول عندما يساعدنا أحد؟',['شكراً','ابتعد','لا'],0);
+makeNPC('ياسين',17,-5,0x4f78cf,'أي حيوان يعيش في الماء؟',['سمكة','قطة','حصان'],0);
 
-function rounded(x,y,w,h,r,color){
-  ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+let score=0,taskCount=0,active=null,moveX=0,moveY=0,lookX=0,lookY=0,yaw=0,pitch=0;
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='e'||e.key==='Enter')tryInteract()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const joystick=document.querySelector('#joystick'),knob=document.querySelector('#knob');let joyId=null;
+joystick.addEventListener('pointerdown',e=>{joyId=e.pointerId;joystick.setPointerCapture(joyId);moveJoy(e)});
+joystick.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});
+function moveJoy(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),max=48;if(l>max){dx=dx/l*max;dy=dy/l*max}knob.style.transform=`translate(${dx}px,${dy}px)`;moveX=dx/max;moveY=dy/max}
+function resetJoy(){joyId=null;moveX=moveY=0;knob.style.transform='translate(0,0)'}
+joystick.addEventListener('pointerup',resetJoy);joystick.addEventListener('pointercancel',resetJoy);
+const look=document.querySelector('#look');let lookId=null,lastX=0,lastY=0;
+look.addEventListener('pointerdown',e=>{lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(lookId)});
+look.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.005;pitch=Math.max(-.65,Math.min(.65,pitch-dy*.004)});
+look.addEventListener('pointerup',()=>lookId=null);look.addEventListener('pointercancel',()=>lookId=null);
+const panel=document.querySelector('#panel'),answers=document.querySelector('#answers'),interact=document.querySelector('#interact'),toast=document.querySelector('#toast');
+function showToast(t){toast.textContent=t;toast.style.display='block';clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.style.display='none',2100)}
+function tryInteract(){if(active){openNPC(active);return}let nearest=null,dist=3.4;for(const n of npcs){const d=Math.hypot(n.root.position.x-camera.position.x,n.root.position.z-camera.position.z);if(d<dist){dist=d;nearest=n}}if(nearest)openNPC(nearest);else showToast('اقترب من إحدى الشخصيات أولاً')}
+function openNPC(n){active=n;document.querySelector('#npcTitle').textContent='⭐ '+n.name;document.querySelector('#npcText').textContent=n.dialogue;answers.innerHTML='';n.choices.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{if(i===0){score+=10;taskCount=Math.min(12,taskCount+1);document.querySelector('#score').textContent=score;document.querySelector('#tasks').textContent=taskCount;document.querySelector('#npcText').textContent='أحسنت! إجابة صحيحة. ⭐';answers.innerHTML='';showToast('رائع! حصلت على 10 نقاط')}else{document.querySelector('#npcText').textContent='حاول مرة أخرى، أنت تستطيع!';showToast('حاول مرة أخرى')} };answers.appendChild(b)});panel.style.display='block';interact.style.display='none'}
+function closePanel(){panel.style.display='none';active=null}
+document.querySelector('#close').onclick=closePanel;interact.onclick=tryInteract;
+function update(dt,t){let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-moveY;let strafe=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;const len=Math.hypot(forward,strafe);if(len>1){forward/=len;strafe/=len}
+ const speed=5.2;camera.position.x+=(-Math.sin(yaw)*forward+Math.cos(yaw)*strafe)*speed*dt;camera.position.z+=(-Math.cos(yaw)*forward-Math.sin(yaw)*strafe)*speed*dt;
+ camera.position.x=Math.max(-38,Math.min(38,camera.position.x));camera.position.z=Math.max(-48,Math.min(48,camera.position.z));camera.position.y=1.65;
+ camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+ arms.position.y=Math.sin(t*10)*Math.min(1,len)*.035;
+ let near=false;for(const n of npcs){const d=Math.hypot(n.root.position.x-camera.position.x,n.root.position.z-camera.position.z);if(d<3.4){near=true;document.querySelector('#hint').textContent='اقتربت من '+n.name+' — اضغط تحدّث';}n.limbs.forEach(l=>{l.mesh.rotation.x=Math.sin(t*3+n.phase+l.phase)*.12})}
+ if(!near)document.querySelector('#hint').textContent='حرّك عصا التحكم، واسحب يمين الشاشة لتغيير اتجاه النظر';
+ interact.style.display=near?'block':'none';
 }
-function drawWorld(){
-  ctx.fillStyle="#82c96e";ctx.fillRect(0,0,world.w,world.h);
-  // طرق متقاطعة
-  ctx.fillStyle="#dfca94";ctx.fillRect(0,820,world.w,100);ctx.fillRect(1080,0,105,world.h);
-  ctx.strokeStyle="#c4ad78";ctx.lineWidth=3;ctx.setLineDash([18,17]);
-  ctx.beginPath();ctx.moveTo(0,870);ctx.lineTo(world.w,870);ctx.moveTo(1132,0);ctx.lineTo(1132,world.h);ctx.stroke();ctx.setLineDash([]);
-  // بحيرة
-  ctx.fillStyle="#55bce0";ctx.beginPath();ctx.ellipse(1950,260,190,105,-.2,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#a4e4f0";ctx.beginPath();ctx.ellipse(1950,260,145,70,-.2,0,Math.PI*2);ctx.fill();
-  // أشجار
-  for(const t of trees){
-    ctx.fillStyle="#80522f";ctx.fillRect(t.x-4,t.y,8,18);
-    ctx.fillStyle="#287c3e";ctx.beginPath();ctx.arc(t.x,t.y-5,t.r,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#45a653";ctx.beginPath();ctx.arc(t.x-6,t.y-11,t.r*.55,0,Math.PI*2);ctx.fill();
-  }
-  // مبانٍ
-  for(const b of buildings){
-    rounded(b.x+7,b.y+9,b.w,b.h,12,"#0002");rounded(b.x,b.y,b.w,b.h,12,b.color);
-    ctx.fillStyle="#a95842";ctx.beginPath();ctx.moveTo(b.x-12,b.y+12);ctx.lineTo(b.x+b.w/2,b.y-45);ctx.lineTo(b.x+b.w+12,b.y+12);ctx.closePath();ctx.fill();
-    rounded(b.x+b.w/2-23,b.y+b.h-58,46,58,7,"#875532");
-    rounded(b.x+28,b.y+45,48,38,5,"#9be0ed");rounded(b.x+b.w-76,b.y+45,48,38,5,"#9be0ed");
-    ctx.textAlign="center";ctx.font="bold 18px Tahoma";ctx.fillStyle="#244631";ctx.fillText(b.label,b.x+b.w/2,b.y+b.h+25);
-  }
-  // زهور
-  for(let i=0;i<80;i++){
-    const x=(i*173+50)%world.w,y=(i*251+40)%world.h;
-    ctx.fillStyle=i%2?"#fff0a0":"#f3a7c5";ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
-  }
-  // حيوانات متحركة
-  for(const a of animals){
-    a.x+=a.dx;a.y+=a.dy;
-    if(a.x<30||a.x>world.w-30)a.dx*=-1;
-    if(a.y<30||a.y>world.h-30)a.dy*=-1;
-    if(Math.random()<.008){a.dx=(Math.random()-.5)*1.1;a.dy=(Math.random()-.5)*1.1;}
-    ctx.font="27px Arial";ctx.textAlign="center";ctx.fillText(a.type,a.x,a.y);
-  }
-  // أشخاص
-  for(const p of people){
-    ctx.textAlign="center";ctx.font="31px Arial";ctx.fillText(p.emoji,p.x,p.y);
-    ctx.font="bold 12px Tahoma";ctx.fillStyle="#174b35";
-    ctx.fillText(completed.includes(p.name)?"⭐ "+p.name:p.name,p.x,p.y+17);
-  }
-}
-function drawPlayer(){
-  ctx.textAlign="center";ctx.font="35px Arial";ctx.fillText("🧒",player.x,player.y);
-  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(player.x,player.y-31,4,0,Math.PI*2);ctx.fill();
-}
-function update(){
-  if(!panelOpen){
-    let dx=joy.x,dy=joy.y;
-    if(keys.ArrowLeft||keys.a)dx-=1;
-    if(keys.ArrowRight||keys.d)dx+=1;
-    if(keys.ArrowUp||keys.w)dy-=1;
-    if(keys.ArrowDown||keys.s)dy+=1;
-    const len=Math.hypot(dx,dy);
-    if(len>1){dx/=len;dy/=len;}
-    player.x=Math.max(20,Math.min(world.w-20,player.x+dx*player.speed));
-    player.y=Math.max(20,Math.min(world.h-20,player.y+dy*player.speed));
-  }
-  camera.x=Math.max(0,Math.min(world.w-vw,player.x-vw/2));
-  camera.y=Math.max(0,Math.min(world.h-vh,player.y-vh/2));
-  active=null;let nearest=75;
-  for(const p of people){
-    const d=Math.hypot(player.x-p.x,player.y-p.y);
-    if(d<nearest){nearest=d;active=p;}
-  }
-  $("talk").style.display=active&&!panelOpen?"block":"none";
-}
-function frame(){
-  update();
-  ctx.clearRect(0,0,vw,vh);
-  ctx.save();ctx.translate(-camera.x,-camera.y);
-  drawWorld();drawPlayer();
-  ctx.restore();
-  requestAnimationFrame(frame);
-}
-frame();
-
-// عصا التحكم باللمس
-const stick=$("joy"),knob=$("knob");
-let dragging=false;
-function moveJoy(e){
-  const r=stick.getBoundingClientRect();
-  let x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);
-  const max=42,d=Math.hypot(x,y);
-  if(d>max){x=x/d*max;y=y/d*max;}
-  joy.x=x/max;joy.y=y/max;
-  knob.style.left=(41+x)+"px";knob.style.top=(41+y)+"px";
-}
-function releaseJoy(){
-  dragging=false;joy.x=0;joy.y=0;knob.style.left="38px";knob.style.top="38px";
-}
-stick.addEventListener("pointerdown",e=>{dragging=true;stick.setPointerCapture(e.pointerId);moveJoy(e);});
-stick.addEventListener("pointermove",e=>{if(dragging)moveJoy(e);});
-stick.addEventListener("pointerup",releaseJoy);
-stick.addEventListener("pointercancel",releaseJoy);
-addEventListener("keydown",e=>{keys[e.key]=true;});
-addEventListener("keyup",e=>{keys[e.key]=false;});
-updateHud();
-})();
+let prev=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev)/1000,.04);prev=now;update(dt,now/1000);renderer.render(scene,camera)}requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));});
+document.querySelector('#loading').style.display='none';
 </script>
 </body>
 </html>
